@@ -1357,3 +1357,21 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("#side").classLi
 </script>
 </body>
 </html>
+<style>
+main svg, .scroll svg, [class*="banner"] svg, [class*="notice"] svg, [class*="alert"] svg {
+  max-width: 20px !important;
+  max-height: 20px !important;
+  flex: 0 0 auto !important;
+}
+[class*="banner"], [class*="notice"], [class*="alert"] {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: .75rem !important;
+  flex-wrap: nowrap !important;
+}
+[class*="banner"] > *:not(svg), [class*="notice"] > *:not(svg) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+body { overflow-x: hidden; }
+</style>

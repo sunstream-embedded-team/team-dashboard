@@ -183,7 +183,23 @@ td.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
   .top{padding:var(--s3) var(--s4)}
   h1{font-size:var(--t-base)}
 }
-
+/* Constrain loading spinner + fix banner layout */
+.spinner, .loader, [class*="spin"] svg, .loading svg {
+  width: 48px !important;
+  height: 48px !important;
+  max-width: 48px !important;
+  flex: none !important;
+}
+.banner, .notice, [class*="banner"] {
+  display: flex !important;
+  align-items: flex-start;
+  gap: .75rem;
+  flex-wrap: nowrap !important;
+  width: 100%;
+  max-width: 100%;
+}
+.banner span, .notice span { flex: 1 1 auto; min-width: 0; }
+body, .app, .main, .scroll { max-width: 100vw; overflow-x: hidden; }
 </style>
 </head>
 <body>

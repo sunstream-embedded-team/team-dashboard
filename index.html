@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SSGT Embedded Team Dashboard</title>
+<meta name="description" content="Role-based team dashboard for tasks, daily updates and reports, backed by SharePoint." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2301696f'/><path d='M8 20 L14 12 L18 17 L24 9' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+<script src="https://res.cdn.office.net/teams-js/2.24.0/js/MicrosoftTeams.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+
+:root,[data-theme="light"]{
+  --bg:#f7f6f2;--surface:#f9f8f5;--surface2:#fbfbf9;--offset:#f3f0ec;--offset2:#edeae5;--dyn:#e6e4df;
+  --divider:#dcd9d5;--text:#28251d;--muted:#7a7974;--faint:#bab9b4;--inverse:#f9f8f4;
+  --primary:#01696f;--primary-h:#0c4e54;--primary-hl:#cedcd8;
+  --success:#437a22;--warning:#964219;--error:#a12c7b;--blue:#006494;--gold:#d19900;--purple:#7a39bb;
+  --r-sm:.375rem;--r-md:.5rem;--r-lg:.75rem;--r-xl:1rem;--r-full:9999px;
+  --tr:180ms cubic-bezier(.16,1,.3,1);
+  --sh-sm:0 1px 2px oklch(.2 .01 80/.06);--sh-md:0 4px 12px oklch(.2 .01 80/.08);--sh-lg:0 12px 32px oklch(.2 .01 80/.12);
+  --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.25rem;--s6:1.5rem;--s8:2rem;--s10:2.5rem;--s12:3rem;--s16:4rem;
+  --t-xs:clamp(.75rem,.7rem + .25vw,.875rem);--t-sm:clamp(.875rem,.8rem + .35vw,1rem);
+  --t-base:clamp(1rem,.95rem + .25vw,1.125rem);--t-lg:clamp(1.125rem,1rem + .75vw,1.5rem);
+  --t-xl:clamp(1.5rem,1.2rem + 1.25vw,2.25rem);
+  --font:'Satoshi','Segoe UI',system-ui,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#171614;--surface:#1c1b19;--surface2:#201f1d;--offset:#1d1c1a;--offset2:#22211f;--dyn:#2d2c2a;
+  --divider:#262523;--text:#cdccca;--muted:#797876;--faint:#5a5957;--inverse:#2b2a28;
+  --primary:#4f98a3;--primary-h:#227f8b;--primary-hl:#313b3b;
+  --success:#6daa45;--warning:#bb653b;--error:#d163a7;--blue:#5591c7;--gold:#e8af34;--purple:#a86fdf;
+  --sh-sm:0 1px 2px oklch(0 0 0/.2);--sh-md:0 4px 12px oklch(0 0 0/.3);--sh-lg:0 12px 32px oklch(0 0 0/.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{min-height:100dvh;line-height:1.55;font-family:var(--font);font-size:var(--t-sm);color:var(--text);background:var(--bg);overflow:hidden}
+img,svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+table{border-collapse:collapse;width:100%}
+a{color:var(--primary)}
+a,button,input,select,textarea{transition:color var(--tr),background var(--tr),border-color var(--tr),box-shadow var(--tr)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:var(--r-sm)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.app{display:grid;grid-template-columns:236px 1fr;height:100dvh}
+.side{background:var(--surface);border-right:1px solid oklch(from var(--text) l c h/.10);display:flex;flex-direction:column;padding:var(--s4) var(--s3);gap:var(--s3);overflow-y:auto}
+.brand{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s2)}
+.brand b{font-size:var(--t-sm);letter-spacing:-.01em;display:block}
+.brand span{font-size:var(--t-xs);color:var(--muted)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-label{font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--faint);padding:var(--s3) var(--s2) var(--s1);font-weight:700}
+.nav-item{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:40px;padding:var(--s2) var(--s3);border-radius:var(--r-md);color:var(--muted);font-weight:500;text-align:left;font-size:var(--t-sm)}
+.nav-item:hover{background:var(--offset2);color:var(--text)}
+.nav-item[aria-current="true"]{background:color-mix(in oklch,var(--primary) 10%,var(--surface));color:var(--primary);font-weight:700}
+.nav-item svg{width:17px;height:17px;flex:none}
+.nav-item .cnt{margin-left:auto;font-size:var(--t-xs);color:var(--faint);font-variant-numeric:tabular-nums}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:var(--s2);padding-top:var(--s3)}
+.uchip{display:flex;align-items:center;gap:var(--s2);padding:var(--s2);border-radius:var(--r-md);background:var(--offset);font-size:var(--t-xs)}
+.av{width:30px;height:30px;border-radius:var(--r-full);background:var(--primary);color:#fff;display:grid;place-items:center;font-size:var(--t-xs);font-weight:700;flex:none}
+.av.sm{width:24px;height:24px;font-size:11px}
+
+.main{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s6);
+  background:oklch(from var(--bg) l c h/.88);backdrop-filter:blur(12px);border-bottom:1px solid oklch(from var(--text) l c h/.10);flex-wrap:wrap}
+h1{font-size:var(--t-lg);font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.roletabs{display:flex;gap:2px;background:var(--offset);padding:3px;border-radius:var(--r-full)}
+.roletab{padding:var(--s2) var(--s4);border-radius:var(--r-full);font-size:var(--t-xs);font-weight:700;color:var(--muted);min-height:32px}
+.roletab[aria-current="true"]{background:var(--surface2);color:var(--primary);box-shadow:var(--sh-sm)}
+.roletab:disabled{opacity:.35;cursor:not-allowed}
+.actions{margin-left:auto;display:flex;align-items:center;gap:var(--s2)}
+.search{display:flex;align-items:center;gap:var(--s2);background:var(--surface);border:1px solid oklch(from var(--text) l c h/.12);border-radius:var(--r-full);padding:var(--s2) var(--s3);min-width:200px}
+.search input{border:none;background:none;outline:none;width:100%;font-size:var(--t-sm)}
+.ibtn{width:36px;height:36px;display:grid;place-items:center;border-radius:var(--r-md);border:1px solid oklch(from var(--text) l c h/.12);background:var(--surface);color:var(--muted)}
+.ibtn:hover{background:var(--offset2);color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:36px;padding:0 var(--s4);border-radius:var(--r-md);font-weight:600;font-size:var(--t-sm)}
+.btn-p{background:var(--primary);color:#fff}.btn-p:hover{background:var(--primary-h)}
+.btn-g{border:1px solid oklch(from var(--text) l c h/.12);color:var(--text)}.btn-g:hover{background:var(--offset2)}
+.btn-s{min-height:30px;padding:0 var(--s3);font-size:var(--t-xs)}
+
+.scroll{flex:1;overflow-y:auto;padding:var(--s6);scroll-behavior:smooth}
+.view{display:none;animation:fade .28s cubic-bezier(.16,1,.3,1)}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.bar-filters{display:flex;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s5);align-items:center}
+.sel{background:var(--surface);border:1px solid oklch(from var(--text) l c h/.12);border-radius:var(--r-md);padding:var(--s2) var(--s3);min-height:36px;font-size:var(--t-sm)}
+
+.kpis{display:grid;gap:var(--s4);grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));margin-bottom:var(--s6)}
+.kpi{background:var(--surface);border:1px solid oklch(from var(--text) l c h/.10);border-radius:var(--r-lg);padding:var(--s4);box-shadow:var(--sh-sm);display:flex;flex-direction:column;gap:var(--s2)}
+.kpi:hover{box-shadow:var(--sh-md)}
+.kpi .lab{font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.kpi .val{font-size:var(--t-xl);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.kpi .sub{font-size:var(--t-xs);color:var(--muted)}
+.ring{width:74px;height:74px;flex:none}
+
+.grid{display:grid;gap:var(--s4)}
+.g2{grid-template-columns:1.55fr 1fr}
+.g2e{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:1100px){.g2,.g2e,.g3{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid oklch(from var(--text) l c h/.10);border-radius:var(--r-lg);box-shadow:var(--sh-sm);overflow:hidden;margin-bottom:var(--s4)}
+.ph{display:flex;align-items:center;gap:var(--s3);padding:var(--s4) var(--s5);border-bottom:1px solid var(--divider);flex-wrap:wrap}
+.pt{font-size:var(--t-base);font-weight:700;letter-spacing:-.01em}
+.ps{font-size:var(--t-xs);color:var(--muted)}
+.pb{padding:var(--s5)}
+.chart{position:relative;height:270px}
+.chart.sm{height:220px}
+
+.tw{overflow-x:auto;max-height:520px}
+thead th{position:sticky;top:0;z-index:2;background:var(--offset);text-align:left;font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;padding:var(--s3) var(--s4);white-space:nowrap}
+tbody td{padding:var(--s3) var(--s4);border-top:1px solid var(--divider);font-size:var(--t-sm);vertical-align:middle}
+tbody tr:hover{background:var(--offset)}
+td.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.person{display:flex;align-items:center;gap:var(--s2);min-width:150px}
+.wrap2{max-width:34ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+.bdg{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--r-full);font-size:var(--t-xs);font-weight:700;white-space:nowrap}
+.bdg::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.bdg.plain::before{display:none}
+.b-green{color:var(--success);background:color-mix(in oklch,var(--success) 13%,transparent)}
+.b-amber{color:var(--warning);background:color-mix(in oklch,var(--warning) 13%,transparent)}
+.b-red{color:var(--error);background:color-mix(in oklch,var(--error) 13%,transparent)}
+.b-blue{color:var(--blue);background:color-mix(in oklch,var(--blue) 13%,transparent)}
+.b-gold{color:var(--gold);background:color-mix(in oklch,var(--gold) 16%,transparent)}
+.b-purple{color:var(--purple);background:color-mix(in oklch,var(--purple) 13%,transparent)}
+.b-grey{color:var(--muted);background:var(--offset2)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+
+.bar{height:6px;border-radius:var(--r-full);background:var(--dyn);overflow:hidden;min-width:84px;flex:1}
+.bar>i{display:block;height:100%;border-radius:inherit;background:var(--primary);transition:width .7s cubic-bezier(.16,1,.3,1)}
+.bar.warn>i{background:var(--warning)}.bar.ok>i{background:var(--success)}
+.prog{display:flex;align-items:center;gap:var(--s2);min-width:130px}
+
+@keyframes shim{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.sk{background:linear-gradient(90deg,var(--offset) 25%,var(--dyn) 50%,var(--offset) 75%);background-size:200% 100%;animation:shim 1.5s ease-in-out infinite;border-radius:var(--r-sm)}
+.sk-l{height:1em;margin-bottom:var(--s2)}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--s12) var(--s8);color:var(--muted)}
+.empty h3{color:var(--text);font-size:var(--t-base);margin-bottom:var(--s2)}
+.empty p{max-width:40ch;margin-bottom:var(--s5)}
+
+.form{display:grid;gap:var(--s4);grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.f{display:flex;flex-direction:column;gap:var(--s2)}
+.f.full{grid-column:1/-1}
+.f label{font-size:var(--t-xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.f input,.f select,.f textarea{background:var(--surface2);border:1px solid oklch(from var(--text) l c h/.14);border-radius:var(--r-md);padding:var(--s3);outline:none;font-size:var(--t-sm);width:100%}
+.f textarea{min-height:92px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-hl)}
+.f .hint{font-size:var(--t-xs);color:var(--faint)}
+.f .err{font-size:var(--t-xs);color:var(--error);font-weight:600}
+.fa{display:flex;justify-content:flex-end;gap:var(--s2);grid-column:1/-1;padding-top:var(--s2);border-top:1px solid var(--divider);margin-top:var(--s2)}
+.seg{display:flex;gap:var(--s2);flex-wrap:wrap}
+.seg button{padding:var(--s2) var(--s4);border-radius:var(--r-full);border:1px solid oklch(from var(--text) l c h/.12);font-size:var(--t-xs);font-weight:700;color:var(--muted);min-height:34px}
+.seg button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+
+.banner{display:flex;align-items:flex-start;gap:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r-md);font-size:var(--t-sm);margin-bottom:var(--s4)}
+.banner svg{flex:none;margin-top:2px}
+.bn-warn{background:color-mix(in oklch,var(--warning) 10%,var(--surface))}
+.bn-ok{background:color-mix(in oklch,var(--success) 10%,var(--surface))}
+.bn-info{background:color-mix(in oklch,var(--blue) 10%,var(--surface))}
+
+.toasts{position:fixed;right:var(--s5);bottom:var(--s5);display:flex;flex-direction:column;gap:var(--s2);z-index:60}
+.toast{display:flex;gap:var(--s3);align-items:flex-start;background:var(--surface2);border:1px solid oklch(from var(--text) l c h/.12);border-radius:var(--r-md);box-shadow:var(--sh-lg);padding:var(--s3) var(--s4);min-width:270px;max-width:360px;animation:sl .3s cubic-bezier(.16,1,.3,1);transition:opacity .25s,transform .25s}
+@keyframes sl{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.ov{position:fixed;inset:0;background:oklch(0 0 0/.45);display:none;place-items:center;z-index:50;padding:var(--s4)}
+.ov.on{display:grid}
+.modal{background:var(--surface2);border-radius:var(--r-xl);box-shadow:var(--sh-lg);width:min(680px,100%);max-height:88dvh;overflow:auto;animation:pop .25s cubic-bezier(.16,1,.3,1)}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:none}}
+.mh{display:flex;align-items:center;gap:var(--s3);padding:var(--s5);border-bottom:1px solid var(--divider);position:sticky;top:0;background:var(--surface2);z-index:2}
+.mb{padding:var(--s5)}
+
+.menu-btn{display:none}
+@media(max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:252px;z-index:40;transform:translateX(-100%);transition:transform .28s cubic-bezier(.16,1,.3,1);box-shadow:var(--sh-lg)}
+  .side.on{transform:none}
+  .menu-btn{display:grid}
+  .scroll{padding:var(--s4)}
+  .search{display:none}
+  .top{padding:var(--s3) var(--s4)}
+  h1{font-size:var(--t-base)}
+}
+
+</style>
+</head>
+<body>
+<a class="sr-only" href="#stage">Skip to content</a>
+
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" role="img" aria-label="SSGT Embedded Team logo">
+        <rect width="32" height="32" rx="8" fill="currentColor" style="color:var(--primary)"/>
+        <path d="M8 20L14 12l4 5 6-8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div><b>Embedded Team</b><span>SSGT · SharePoint</span></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Sections"></nav>
+    <div class="side-foot">
+      <div class="uchip">
+        <span class="av" id="uinit">–</span>
+        <span style="min-width:0">
+          <strong id="uname" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Loading…</strong>
+          <span id="uroles" style="color:var(--muted)"></span>
+        </span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <button class="ibtn menu-btn" id="menuBtn" aria-label="Toggle navigation">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <h1 id="h1">Dashboard</h1>
+      <div class="roletabs" id="roletabs" role="group" aria-label="Role"></div>
+      <div class="actions">
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="gsearch" type="search" placeholder="Search…" aria-label="Search" />
+        </div>
+        <button class="ibtn" id="refresh" aria-label="Refresh data" title="Refresh">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+        <button class="ibtn" id="themeBtn" aria-label="Switch colour theme"></button>
+      </div>
+    </header>
+    <main class="scroll"><div id="stage"></div></main>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+
+/* ============================================================================
+   SSGT EMBEDDED TEAM DASHBOARD  —  Teams tab web app
+   Backend: SharePoint lists (direct REST, same-origin)
+   Power Automate: UNCHANGED. Flows stay triggered by SharePoint list events.
+   ============================================================================ */
+
+/* ---------------------------------------------------------------- 1. CONFIG */
+const CFG = {
+  site: "https://sunstreamglobaltechno.sharepoint.com/sites/SSGT-EmbeddedTeam",
+  lists: {
+    tasks:   "TaskTracker",
+    daily:   "DailyUpdates",
+    weekly:  "WeeklyUpdates",
+    monthly: "MonthlyUpdates",
+    roles:   "UserRoles"
+  },
+  pageSize: 2000,
+  demoIfOffline: true
+};
+
+/* --------------------------------------------- 2. TINY DOM / UTIL HELPERS */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const el = (t,c,h) => { const e=document.createElement(t); if(c)e.className=c; if(h!==undefined)e.innerHTML=h; return e; };
+const esc = s => String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const initials = n => String(n||"?").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+const fmtDate = d => d ? new Date(d).toLocaleDateString(undefined,{day:"2-digit",month:"short",yyyy:undefined,year:"numeric"}) : "—";
+const fmtDT = d => d ? new Date(d).toLocaleString(undefined,{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : "—";
+const today0 = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
+const daysBetween = (a,b) => Math.round((new Date(b)-new Date(a))/864e5);
+const lower = s => String(s||"").toLowerCase().trim();
+const uniq = a => Array.from(new Set(a));
+const sum = a => a.reduce((x,y)=>x+(Number(y)||0),0);
+
+/* ------------------------------------------------- 3. MICROSOFT TEAMS SDK */
+let inTeams = false;
+async function initTeams(){
+  try{
+    await microsoftTeams.app.initialize();
+    const ctx = await microsoftTeams.app.getContext();
+    inTeams = true;
+    applyTheme(ctx.app.host.theme);
+    microsoftTeams.app.registerOnThemeChangeHandler(applyTheme);
+    microsoftTeams.app.notifySuccess();
+  }catch(e){
+    inTeams = false;
+    applyTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default");
+  }
+}
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme", (t==="dark"||t==="contrast") ? "dark" : "light");
+  paintToggle();
+  if(!STATE.loading) redrawCharts();
+}
+
+/* ==========================================================================
+   4. SHAREPOINT DATA LAYER  (same-origin REST — no Power Automate involved)
+   ========================================================================== */
+const SP = {
+  digest: null,
+  fieldMap: {},   // { listName: { "friendly title": "InternalName" } }
+  entityType: {}, // { listName: "SP.Data.TaskTrackerListItem" }
+
+  url(p){ return CFG.site.replace(/\/$/,"") + p; },
+
+  async json(path, opts={}){
+    const res = await fetch(this.url(path), {
+      credentials: "include",
+      headers: { "Accept":"application/json;odata=nometa", ...(opts.headers||{}) },
+      ...opts
+    });
+    if(!res.ok){
+      let detail=""; try{ detail = (await res.text()).slice(0,300); }catch(_){}
+      throw new Error(`${res.status} ${res.statusText} ${detail}`);
+    }
+    return res.json();
+  },
+
+  /* Current signed-in SharePoint user */
+  async me(){
+    const d = await this.json("/_api/web/currentuser?$select=Title,Email,LoginName,Id");
+    return { name:d.Title, email:lower(d.Email), id:d.Id };
+  },
+
+  /* Discover real internal names so columns with spaces / renames always work */
+  async loadFields(list){
+    if(this.fieldMap[list]) return this.fieldMap[list];
+    const d = await this.json(
+      `/_api/web/lists/getbytitle('${encodeURIComponent(list)}')/fields`+
+      `?$select=Title,InternalName,TypeAsString,Hidden,ReadOnlyField&$top=500`);
+    const map = {};
+    (d.value||[]).forEach(f=>{
+      if(f.Hidden) return;
+      map[lower(f.Title)] = { internal:f.InternalName, type:f.TypeAsString, readonly:f.ReadOnlyField };
+    });
+    this.fieldMap[list] = map;
+    return map;
+  },
+
+  fld(list, title){
+    const m = this.fieldMap[list] || {};
+    const hit = m[lower(title)];
+    return hit ? hit.internal : title.replace(/ /g,"_x0020_");
+  },
+  ftype(list, title){
+    const m = this.fieldMap[list] || {};
+    return (m[lower(title)]||{}).type || "Text";
+  },
+
+  async listEntityType(list){
+    if(this.entityType[list]) return this.entityType[list];
+    const d = await this.json(
+      `/_api/web/lists/getbytitle('${encodeURIComponent(list)}')?$select=ListItemEntityTypeFullName`);
+    this.entityType[list] = d.ListItemEntityTypeFullName;
+    return d.ListItemEntityTypeFullName;
+  },
+
+  /* Read all items. Person fields are expanded automatically. */
+  async items(list){
+    await this.loadFields(list);
+    const map = this.fieldMap[list];
+    const people = Object.values(map).filter(f=>f.type==="User"||f.type==="UserMulti").map(f=>f.internal);
+    let q = `?$top=${CFG.pageSize}`;
+    if(people.length){
+      const sel = people.map(p=>`${p}/Title,${p}/EMail`).join(",");
+      q = `?$select=*,${sel}&$expand=${people.join(",")}&$top=${CFG.pageSize}`;
+    }
+    let d;
+    try { d = await this.json(`/_api/web/lists/getbytitle('${encodeURIComponent(list)}')/items${q}`); }
+    catch(e){ d = await this.json(`/_api/web/lists/getbytitle('${encodeURIComponent(list)}')/items?$top=${CFG.pageSize}`); }
+    return (d.value||[]).map(it=>this.normalize(list,it));
+  },
+
+  /* Turn internal names back into friendly keys: Task_x0020_Description -> "Task Description" */
+  normalize(list, item){
+    const out = { __raw:item, Id:item.Id ?? item.ID, Created:item.Created, Modified:item.Modified };
+    const map = this.fieldMap[list]||{};
+    Object.entries(map).forEach(([title,f])=>{
+      let v = item[f.internal];
+      if(v===undefined && f.type==="User") v = item[f.internal];
+      if(v && typeof v==="object"){
+        if(Array.isArray(v))            v = v.map(x=>x.Title||x.Value||x).join(", ");
+        else if(v.Title!==undefined)    v = v.Title;
+        else if(v.results!==undefined)  v = v.results.map(x=>x.Title||x.Value||x).join(", ");
+        else if(v.Label!==undefined)    v = v.Label;
+      }
+      out[title] = v;
+      if(f.type==="User" && item[f.internal] && item[f.internal].EMail) out[title+"__email"] = lower(item[f.internal].EMail);
+    });
+    return out;
+  },
+
+  async getDigest(){
+    const r = await fetch(this.url("/_api/contextinfo"), {
+      method:"POST", credentials:"include",
+      headers:{ "Accept":"application/json;odata=nometa" }});
+    if(!r.ok) throw new Error("Could not get form digest ("+r.status+")");
+    const j = await r.json();
+    this.digest = j.FormDigestValue;
+    return this.digest;
+  },
+
+  /* payload keys are FRIENDLY titles; converted to internal names here */
+  async build(list, payload){
+    await this.loadFields(list);
+    const body = { "__metadata": { "type": await this.listEntityType(list) } };
+    for(const [title,val] of Object.entries(payload)){
+      if(val===undefined || val===null || val==="") continue;
+      const t = this.ftype(list,title);
+      const key = this.fld(list,title);
+      if(t==="User"){ body[key+"Id"] = val; }
+      else if(t==="MultiChoice"){ body[key] = { "__metadata":{"type":"Collection(Edm.String)"}, "results": [].concat(val) }; }
+      else if(t==="Number"||t==="Currency"){ body[key] = Number(val); }
+      else if(t==="Boolean"){ body[key] = (val===true||val==="Yes"||val==="true"); }
+      else { body[key] = val; }
+    }
+    return body;
+  },
+
+  async add(list, payload){
+    const digest = await this.getDigest();
+    const body = await this.build(list,payload);
+    const r = await fetch(this.url(`/_api/web/lists/getbytitle('${encodeURIComponent(list)}')/items`), {
+      method:"POST", credentials:"include",
+      headers:{ "Accept":"application/json;odata=nometa","Content-Type":"application/json;odata=verbose","X-RequestDigest":digest },
+      body: JSON.stringify(body)
+    });
+    if(!r.ok) throw new Error((await r.text()).slice(0,300));
+    return r.json();
+  },
+
+  async update(list, id, payload){
+    const digest = await this.getDigest();
+    const body = await this.build(list,payload);
+    const r = await fetch(this.url(`/_api/web/lists/getbytitle('${encodeURIComponent(list)}')/items(${id})`), {
+      method:"POST", credentials:"include",
+      headers:{ "Accept":"application/json;odata=nometa","Content-Type":"application/json;odata=verbose",
+                "X-RequestDigest":digest, "X-HTTP-Method":"MERGE", "IF-MATCH":"*" },
+      body: JSON.stringify(body)
+    });
+    if(!r.ok) throw new Error((await r.text()).slice(0,300));
+    return true;
+  },
+
+  /* resolve an email to a SharePoint user id, for Person columns */
+  async userId(email){
+    const d = await this.json(`/_api/web/siteusers?$filter=Email eq '${encodeURIComponent(email)}'&$select=Id,Email`);
+    return (d.value && d.value[0]) ? d.value[0].Id : null;
+  }
+};
+
+/* ==========================================================================
+   5. APPLICATION STATE
+   ========================================================================== */
+const STATE = {
+  loading:true, offline:false, error:null,
+  me:{ name:"", email:"" },
+  roles:[], activeRole:"Member", view:"dash",
+  users:[], tasks:[], daily:[], weekly:[], monthly:[]
+};
+const ROLE_ORDER = ["Member","TeamLead","Manager","Admin"];
+
+/* -------------------------------------------------------- 6. DEMO DATASET */
+/* Mirrors your real SharePoint rows so the UI is testable before hosting.   */
+function demo(){
+  const U = [
+    {Title:"Vivian",  Email:"vivian@sunstreamglobal.com",   Role:"Manager, TeamLead, Member, Admin", Active:true},
+    {Title:"Sarayu",  Email:"sarayu.k@sunstreamglobal.com", Role:"Manager", Active:true},
+    {Title:"Vivek",   Email:"vivekp@sunstreamglobal.com",   Role:"Manager, Admin", Active:true},
+    {Title:"Rehan",   Email:"rehan@sunstreamglobal.com",    Role:"Member", Active:true},
+    {Title:"Thiru",   Email:"thiru@sunstreamglobal.com",    Role:"Member", Active:true},
+    {Title:"Nandhini",Email:"nandhini@sunstreamglobal.com", Role:"Member", Active:true},
+    {Title:"Shankar", Email:"shankar@sunstreamglobal.com",  Role:"Member", Active:true},
+    {Title:"Lithika", Email:"embedded01@sunstreamglobal.com",Role:"Member, Admin, Manager, TeamLead", Active:true}
+  ].map((u,i)=>({Id:i+1,...u}));
+
+  const T = [
+    {Member:"vivekp@sunstreamglobal.com", Task:"Embedded ISO process", "Task Description":"Project Development Process", AssignedTo:"vivekp", Priority:"High", Status:"In Progress", Progress:30, "Start Date":"2026-07-20", "Due Date":"2026-07-23", "Delay Days":null, WorkSlot:"Full Day"},
+    {Member:"vivian@sunstreamglobal.com", Task:"New Enquiry Process", "Task Description":"Define process for the enquiry", AssignedTo:"vivekp", Priority:"High", Status:"Not Started", Progress:0, "Start Date":"2026-07-23", "Due Date":"2026-07-27", "Delay Days":"2026-07-28", WorkSlot:"Full Day"},
+    {Member:"vivian@sunstreamglobal.com", Task:"R&D on the new product", "Task Description":"Analysis on the deep market research and weighted calculation on this each project", AssignedTo:"Vivian", Priority:"Critical", Status:"In Progress", Progress:85, "Start Date":"2026-07-23", "Due Date":"2026-07-23", "Delay Days":null, WorkSlot:"Full Day"},
+    {Member:"vivekp@sunstreamglobal.com", Task:"Email to BD team - Furo project", "Task Description":"Email asking informtion about project", AssignedTo:"vivekp", Priority:"High", Status:"Completed", Progress:0, "Start Date":"2026-07-20", "Due Date":"2026-07-23", "Delay Days":null, WorkSlot:"Full Day"},
+    {Member:"vivekp@sunstreamglobal.com", Task:"Email to Talent for C#", "Task Description":"Send email for C# candidates", AssignedTo:"vivekp", Priority:"Medium", Status:"Completed", Progress:0, "Start Date":"2026-07-22", "Due Date":"2026-07-23", "Delay Days":null, WorkSlot:"Full Day"},
+    {Member:"embedded01@sunstreamglobal.com", Task:"evening update", "Task Description":"use power automate to send alerts", AssignedTo:"Lithika S", Priority:"High", Status:"Completed", Progress:100, "Start Date":"2026-07-27", "Due Date":"2026-07-29", "Delay Days":"2026-07-26", WorkSlot:"Full Day"},
+    {Member:"vivian@sunstreamglobal.com", Task:"Create an app for Team progress", "Task Description":"Complete App to monitor the team tasks, progress, status and give a report, assign new task, projects. With role management - Different screen for member, teamlead, manager and admin", AssignedTo:"Vivian", Priority:"Critical", Status:"Completed", Progress:100, "Start Date":"2026-06-10", "Due Date":"2026-07-31", "Delay Days":"2026-08-05", WorkSlot:"Full Day"},
+    {Member:"embedded01@sunstreamglobal.com", Task:"bug fix", "Task Description":"fix overall bugs", AssignedTo:"Lithika S", Priority:"High", Status:"Not Started", Progress:76, "Start Date":"2026-08-03", "Due Date":"2026-08-03", "Delay Days":null, WorkSlot:"Full Day"}
+  ].map((t,i)=>({Id:100+i, Created:"2026-07-20T09:00:00Z", ...t}));
+
+  const D = [
+    {Created:"2026-07-14T10:00:00Z", Member:"nandhini@sunstreamglobal.com", Task:"asdasd", "Task Description":"Rollback Mechanism implementation in Audio Hubmax Pro12", "Update Type":"Morning", Achievement:"", "Completion Percentage":0, PendingWork:"", "Need Support":"Yes", "Support Required From":"Team Lead", "Support Details":"After image flashed, it endup with kernel panic. Its not returning to rollback", "Today Plan":"Bug Fixing", Blockers:"", Priority:"High"},
+    {Created:"2026-07-27T18:00:00Z", Member:"embedded01@sunstreamglobal.com", Task:"Gui changes", "Task Description":'Power Automate : Done with "Evening Update Reminder"', "Update Type":"Evening", Achievement:"", "Completion Percentage":0, PendingWork:"", "Need Support":"Yes", "Support Required From":"Team Lead", "Support Details":"no", "Today Plan":"Others", Blockers:"", Priority:"Medium"},
+    {Created:"2026-07-28T09:30:00Z", Member:"embedded01@sunstreamglobal.com", Task:"Gui changes, evening update", "Task Description":"avfa", "Update Type":"Morning", Achievement:"", "Completion Percentage":0, PendingWork:"", "Need Support":"Yes", "Support Required From":"Team Lead", "Support Details":"qd", "Today Plan":"Bug Fixing", Blockers:"", Priority:"Low"},
+    {Created:"2026-07-28T09:40:00Z", Member:"embedded01@sunstreamglobal.com", Task:"Gui changes, evening update", "Task Description":"qdq", "Update Type":"Morning", Achievement:"ger", "Completion Percentage":0, PendingWork:"Bug fixing", "Need Support":"No", "Support Required From":"", "Support Details":"", "Today Plan":"", Blockers:"wgwe", Priority:""},
+    {Created:"2026-07-28T18:20:00Z", Member:"embedded01@sunstreamglobal.com", Task:"Gui changes", "Task Description":"Gui changes is done", "Update Type":"Evening", Achievement:"success", "Completion Percentage":100, PendingWork:"Release/Com...", "Need Support":"No", "Support Required From":"", "Support Details":"", "Today Plan":"", Blockers:"", Priority:""},
+    {Created:"2026-08-02T21:29:00Z", Member:"vivian@sunstreamglobal.com", Task:"R&D on the new product", "Task Description":"Working on the presentation for all the products listed", "Update Type":"Morning", Achievement:"", "Completion Percentage":0, PendingWork:"", "Need Support":"No", "Support Required From":"", "Support Details":"", "Today Plan":"Documentation", Blockers:"", Priority:"Medium"},
+    {Created:"2026-08-02T22:40:00Z", Member:"embedded01@sunstreamglobal.com", Task:"Gui changes", "Task Description":"hsr", "Update Type":"Morning", Achievement:"", "Completion Percentage":0, PendingWork:"", "Need Support":"No", "Support Required From":"", "Support Details":"", "Today Plan":"Bug Fixing", Blockers:"", Priority:"Medium"},
+    {Created:"2026-08-03T00:07:00Z", Member:"embedded01@sunstreamglobal.com", Task:"Gui changes", "Task Description":"testing", "Update Type":"Evening", Achievement:"in progress", "Completion Percentage":86, PendingWork:"Bug fixing", "Need Support":"No", "Support Required From":"", "Support Details":"", "Today Plan":"", Blockers:"", Priority:""},
+    {Created:"2026-08-03T00:10:00Z", Member:"vivian@sunstreamglobal.com", Task:"R&D on the new product", "Task Description":"update", "Update Type":"Evening", Achievement:"tested", "Completion Percentage":85, PendingWork:"Documentation", "Need Support":"No", "Support Required From":"", "Support Details":"", "Today Plan":"", Blockers:"", Priority:""}
+  ].map((d,i)=>({Id:200+i, ...d}));
+
+  return { users:U, tasks:T, daily:D, weekly:[], monthly:[] };
+}
+
+/* ==========================================================================
+   7. LOAD
+   ========================================================================== */
+async function loadAll(){
+  STATE.loading = true; renderSkeleton();
+  try{
+    STATE.me = await SP.me();
+    const [u,t,d,w,m] = await Promise.all([
+      SP.items(CFG.lists.roles),
+      SP.items(CFG.lists.tasks),
+      SP.items(CFG.lists.daily),
+      SP.items(CFG.lists.weekly).catch(()=>[]),
+      SP.items(CFG.lists.monthly).catch(()=>[])
+    ]);
+    STATE.users=u; STATE.tasks=t; STATE.daily=d; STATE.weekly=w; STATE.monthly=m;
+    STATE.offline=false; STATE.error=null;
+  }catch(err){
+    if(!CFG.demoIfOffline) { STATE.error = err.message; }
+    const dm = demo();
+    STATE.users=dm.users; STATE.tasks=dm.tasks; STATE.daily=dm.daily; STATE.weekly=dm.weekly; STATE.monthly=dm.monthly;
+    STATE.me = { name:"Lithika", email:"embedded01@sunstreamglobal.com" };
+    STATE.offline = true; STATE.error = err.message;
+  }
+  resolveRoles();
+  STATE.loading = false;
+  renderShell();
+  renderView();
+}
+
+function resolveRoles(){
+  const rec = STATE.users.find(u=>lower(u.Email)===lower(STATE.me.email));
+  let roles = [];
+  if(rec) roles = String(rec.Role||"").split(",").map(s=>s.trim()).filter(Boolean);
+  if(!roles.length) roles = ["Member"];
+  STATE.roles = ROLE_ORDER.filter(r=>roles.some(x=>lower(x)===lower(r)));
+  if(!STATE.roles.length) STATE.roles=["Member"];
+  if(!STATE.roles.includes(STATE.activeRole)) STATE.activeRole = STATE.roles[0];
+  if(rec && rec.Title) STATE.me.name = rec.Title;
+}
+
+/* ==========================================================================
+   8. DERIVED DATA
+   ========================================================================== */
+const isMine = t => lower(t.Member)===lower(STATE.me.email) || lower(t["AssignedTo__email"])===lower(STATE.me.email);
+const myTasks = () => STATE.tasks.filter(isMine);
+const myDaily = () => STATE.daily.filter(d=>lower(d.Member)===lower(STATE.me.email));
+const isDone = t => lower(t.Status)==="completed";
+const isOverdue = t => t["Due Date"] && new Date(t["Due Date"])<today0() && !isDone(t);
+const sameDay = (a,b)=>{const x=new Date(a),y=new Date(b);return x.toDateString()===y.toDateString();};
+const todaysUpdate = type => myDaily().find(d=>lower(d["Update Type"])===lower(type) && sameDay(d.Created,new Date()));
+
+function memberStats(){
+  return STATE.users.filter(u=>u.Active!==false).map(u=>{
+    const e = lower(u.Email);
+    const mine = STATE.tasks.filter(t=>lower(t.Member)===e || lower(t["AssignedTo__email"])===e);
+    const ups  = STATE.daily.filter(d=>lower(d.Member)===e);
+    return {
+      name:u.Title, email:u.Email, roles:u.Role||"",
+      assigned:mine.length,
+      completed:mine.filter(isDone).length,
+      inprogress:mine.filter(t=>lower(t.Status)==="in progress").length,
+      notstarted:mine.filter(t=>lower(t.Status)==="not started").length,
+      overdue:mine.filter(isOverdue).length,
+      updates:ups.length,
+      avgProg: mine.length ? Math.round(sum(mine.map(t=>t.Progress))/mine.length) : 0,
+      lastUpdate: ups.length ? ups.map(u=>u.Created).sort().pop() : null
+    };
+  });
+}
+const supportRequests = () => STATE.daily.filter(d=>lower(d["Need Support"])==="yes"||d["Need Support"]===true);
+
+/* ==========================================================================
+   9. NAVIGATION MAP  (mirrors the Power Apps role screens)
+   ========================================================================== */
+const I = {
+  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
+  task:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>',
+  week:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  month:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h3M8 18h6"/></svg>',
+  report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>',
+  team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+  help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>'
+};
+
+const NAV = {
+  Member: [
+    {g:"My work"},
+    {id:"dash",    t:"Dashboard",      i:I.dash},
+    {id:"mytasks", t:"My Tasks",       i:I.task,  c:()=>myTasks().filter(t=>!isDone(t)).length},
+    {g:"Updates"},
+    {id:"morning", t:"Morning Update", i:I.sun},
+    {id:"evening", t:"Evening Update", i:I.moon},
+    {id:"weekly",  t:"Weekly Update",  i:I.week},
+    {id:"monthly", t:"Monthly Update", i:I.month},
+    {g:"Insights"},
+    {id:"myreport",t:"My Reports",     i:I.report}
+  ],
+  TeamLead: [
+    {g:"Team"},
+    {id:"tldash",   t:"Team Overview",  i:I.dash},
+    {id:"tltasks",  t:"Team Tasks",     i:I.task,  c:()=>STATE.tasks.filter(t=>!isDone(t)).length},
+    {id:"tlassign", t:"Assign Task",    i:I.plus},
+    {g:"Monitoring"},
+    {id:"tlupdates",t:"Member Updates", i:I.week,  c:()=>STATE.daily.length},
+    {id:"tlsupport",t:"Support Requests",i:I.help, c:()=>supportRequests().length},
+    {g:"Insights"},
+    {id:"tlreport", t:"Team Reports",   i:I.report}
+  ],
+  Manager: [
+    {g:"Overview"},
+    {id:"mgdash",   t:"Manager Dashboard", i:I.dash},
+    {id:"mgperf",   t:"Team Performance",  i:I.team},
+    {g:"Delivery"},
+    {id:"mgtasks",  t:"All Tasks",         i:I.task},
+    {id:"mgsupport",t:"Escalations",       i:I.help, c:()=>supportRequests().length},
+    {g:"Insights"},
+    {id:"mgreport", t:"Reports",           i:I.report}
+  ],
+  Admin: [
+    {g:"Administration"},
+    {id:"addash",  t:"Admin Dashboard", i:I.dash},
+    {id:"adusers", t:"Users & Roles",   i:I.user, c:()=>STATE.users.length},
+    {g:"Data"},
+    {id:"adtasks", t:"All Tasks",       i:I.task, c:()=>STATE.tasks.length},
+    {id:"adupdates",t:"All Updates",    i:I.grid, c:()=>STATE.daily.length+STATE.weekly.length+STATE.monthly.length},
+    {g:"Insights"},
+    {id:"adreport",t:"Global Reports",  i:I.report}
+  ]
+};
+const TITLES = {
+  dash:"Dashboard", mytasks:"My Tasks", morning:"Morning Update", evening:"Evening Update",
+  weekly:"Weekly Update", monthly:"Monthly Update", myreport:"My Reports",
+  tldash:"Team Overview", tltasks:"Team Tasks", tlassign:"Assign Task", tlupdates:"Member Updates",
+  tlsupport:"Support Requests", tlreport:"Team Reports",
+  mgdash:"Manager Dashboard", mgperf:"Team Performance", mgtasks:"All Tasks", mgsupport:"Escalations", mgreport:"Reports",
+  addash:"Admin Dashboard", adusers:"Users & Roles", adtasks:"All Tasks", adupdates:"All Updates", adreport:"Global Reports"
+};
+
+/* ==========================================================================
+   10. SHELL RENDER
+   ========================================================================== */
+function renderShell(){
+  const rt = $("#roletabs"); rt.innerHTML="";
+  ROLE_ORDER.forEach(r=>{
+    const has = STATE.roles.includes(r);
+    const b = el("button","roletab",r);
+    b.setAttribute("aria-current", String(r===STATE.activeRole));
+    if(!has){ b.disabled=true; b.title="You don't have the "+r+" role"; }
+    b.addEventListener("click",()=>{ STATE.activeRole=r; STATE.view=NAV[r].find(x=>x.id).id; renderShell(); renderView(); });
+    rt.appendChild(b);
+  });
+
+  const nav = $("#nav"); nav.innerHTML="";
+  NAV[STATE.activeRole].forEach(item=>{
+    if(item.g){ nav.appendChild(el("span","nav-label",esc(item.g))); return; }
+    const b = el("button","nav-item");
+    b.setAttribute("aria-current", String(item.id===STATE.view));
+    b.innerHTML = `${item.i}<span>${esc(item.t)}</span>` + (item.c?`<span class="cnt">${item.c()}</span>`:"");
+    b.addEventListener("click",()=>{ STATE.view=item.id; $("#side").classList.remove("on"); renderShell(); renderView(); });
+    nav.appendChild(b);
+  });
+
+  $("#uname").textContent = STATE.me.name || "User";
+  $("#uinit").textContent = initials(STATE.me.name||STATE.me.email);
+  $("#uroles").textContent = STATE.roles.join(" · ");
+  $("#h1").textContent = TITLES[STATE.view] || "Dashboard";
+}
+
+/* ==========================================================================
+   11. SHARED UI BUILDERS
+   ========================================================================== */
+const statusCls = s => ({completed:"b-green","in progress":"b-blue","not started":"b-grey",blocked:"b-red",upcoming:"b-gold",discontinued:"b-red"}[lower(s)]||"b-grey");
+const prioCls   = p => ({critical:"b-red",high:"b-amber",medium:"b-blue",low:"b-grey"}[lower(p)]||"b-grey");
+const badge = (v,cls)=> v ? `<span class="bdg ${cls}">${esc(v)}</span>` : `<span class="bdg b-grey plain">—</span>`;
+const progBar = p => { const n=Number(p)||0; const c=n>=100?"ok":(n>0?"":"warn");
+  return `<span class="prog"><span class="bar ${c}"><i style="width:${Math.min(100,n)}%"></i></span><span class="num">${n}%</span></span>`; };
+const personCell = n => `<span class="person"><span class="av sm">${esc(initials(n))}</span>${esc(n||"—")}</span>`;
+
+function kpi(label,value,sub,suffix=""){
+  const c=el("div","kpi");
+  c.innerHTML=`<span class="lab">${esc(label)}</span><span class="val">0</span><span class="sub">${esc(sub||"")}</span>`;
+  animate(c.querySelector(".val"),Number(value)||0,suffix);
+  return c;
+}
+function animate(node,to,suffix=""){
+  const dur=600,t0=performance.now();
+  (function s(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+    node.textContent=Math.round(to*e).toLocaleString()+suffix;
+    if(p<1)requestAnimationFrame(s);})(t0);
+}
+function panel(title,sub,bodyHTML,headExtra=""){
+  return `<section class="panel"><div class="ph"><div><div class="pt">${esc(title)}</div>${sub?`<div class="ps">${esc(sub)}</div>`:""}</div>${headExtra}</div>${bodyHTML}</section>`;
+}
+function emptyState(title,msg,btn=""){
+  return `<div class="empty">
+    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--faint);margin-bottom:1rem"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg>
+    <h3>${esc(title)}</h3><p>${esc(msg)}</p>${btn}</div>`;
+}
+function table(cols, rowsHTML){
+  if(!rowsHTML) return "";
+  return `<div class="tw"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rowsHTML}</tbody></table></div>`;
+}
+function taskRows(list){
+  return list.map(t=>`<tr>
+    <td><strong>${esc(t.Task)}</strong><div class="ps wrap2">${esc(t["Task Description"])}</div></td>
+    <td>${personCell(t.AssignedTo||t.Member)}</td>
+    <td>${badge(t.Priority,prioCls(t.Priority))}</td>
+    <td>${badge(t.Status,statusCls(t.Status))}</td>
+    <td style="min-width:150px">${progBar(t.Progress)}</td>
+    <td>${fmtDate(t["Start Date"])}</td>
+    <td>${isOverdue(t)?`<span style="color:var(--error);font-weight:700">${fmtDate(t["Due Date"])}</span>`:fmtDate(t["Due Date"])}</td>
+    <td>${badge(t.WorkSlot,"b-purple")}</td>
+  </tr>`).join("");
+}
+const TASK_COLS = ["Task","Assigned to","Priority","Status","Progress","Start","Due","Slot"];
+
+function bannerHTML(){
+  if(STATE.offline) return `<div class="banner bn-warn">${I.help}<span><strong>Preview data.</strong> The app could not reach SharePoint, so sample rows are shown. This is normal when you open the file locally — it works once hosted in your SharePoint site. Details: ${esc((STATE.error||"").slice(0,140))}</span></div>`;
+  return `<div class="banner bn-ok">${I.task}<span>Live data from <strong>${esc(CFG.site.split("/sites/")[1]||CFG.site)}</strong>. Power Automate flows continue to run on these lists automatically.</span></div>`;
+}
+
+/* ==========================================================================
+   12. VIEW RENDERERS
+   ========================================================================== */
+function renderSkeleton(){
+  $("#stage").innerHTML = `<div class="kpis">${Array.from({length:4},()=>
+    `<div class="kpi"><div class="sk sk-l" style="width:50%"></div><div class="sk" style="height:2rem;width:65%"></div><div class="sk sk-l" style="width:40%"></div></div>`).join("")}</div>
+    <section class="panel"><div class="pb">${Array.from({length:6},()=>'<div class="sk sk-l"></div>').join("")}</div></section>`;
+}
+
+function renderView(){
+  $("#h1").textContent = TITLES[STATE.view]||"Dashboard";
+  const v = STATE.view;
+  const R = {
+    dash:vMemberDash, mytasks:vMyTasks, morning:()=>vDailyForm("Morning"), evening:()=>vDailyForm("Evening"),
+    weekly:vWeekly, monthly:vMonthly, myreport:vMyReport,
+    tldash:vTLDash, tltasks:vTLTasks, tlassign:vAssign, tlupdates:vTLUpdates, tlsupport:vSupport, tlreport:vTeamReport,
+    mgdash:vMgDash, mgperf:vMgPerf, mgtasks:vAllTasks, mgsupport:vSupport, mgreport:vTeamReport,
+    addash:vAdDash, adusers:vUsers, adtasks:vAllTasks, adupdates:vAllUpdates, adreport:vTeamReport
+  }[v] || vMemberDash;
+  $("#stage").innerHTML = "";
+  R();
+  wireStage();
+}
+
+/* ---- MEMBER: dashboard ---- */
+function vMemberDash(){
+  const mt=myTasks(), md=myDaily();
+  const done=mt.filter(isDone).length, over=mt.filter(isOverdue).length;
+  const pct = md.length ? Math.round(sum(md.map(d=>d["Completion Percentage"]))/md.length) : 0;
+  const m=todaysUpdate("Morning"), e=todaysUpdate("Evening");
+
+  const s=$("#stage");
+  s.innerHTML = bannerHTML();
+  const k=el("div","kpis");
+  k.append(
+    kpi("My tasks", mt.length, "assigned to me"),
+    kpi("Completed", done, "closed items"),
+    kpi("Overdue", over, over?"needs attention":"all on track"),
+    kpi("Avg completion", pct, "from daily updates","%")
+  );
+  s.appendChild(k);
+
+  s.insertAdjacentHTML("beforeend", `<div class="grid g2">
+    ${panel("Today's submissions","Morning and evening updates for "+new Date().toLocaleDateString(),
+      `<div class="pb"><div class="grid g2e">
+        <div class="panel" style="margin:0"><div class="pb">
+          <div class="ps">Morning update</div>
+          <div style="margin:.4rem 0 .8rem">${m?badge("Submitted","b-green"):badge("Not submitted","b-amber")}</div>
+          <button class="btn ${m?"btn-g":"btn-p"}" data-go="morning">${m?"View / edit":"Submit now"}</button>
+        </div></div>
+        <div class="panel" style="margin:0"><div class="pb">
+          <div class="ps">Evening update</div>
+          <div style="margin:.4rem 0 .8rem">${e?badge("Submitted","b-green"):badge("Not submitted","b-amber")}</div>
+          <button class="btn ${e?"btn-g":"btn-p"}" data-go="evening">${e?"View / edit":"Submit now"}</button>
+        </div></div>
+      </div></div>`)}
+    ${panel("My status mix","Current task pipeline",`<div class="pb"><div class="chart"><canvas id="c1"></canvas></div></div>`)}
+  </div>`);
+
+  const open = mt.filter(t=>!isDone(t)).sort((a,b)=>new Date(a["Due Date"]||0)-new Date(b["Due Date"]||0));
+  s.insertAdjacentHTML("beforeend", panel("Upcoming & open tasks", open.length+" open items",
+    open.length ? table(TASK_COLS, taskRows(open.slice(0,12)))
+                : emptyState("Nothing open","You have no open tasks right now. New work assigned to you will appear here.",'<button class="btn btn-p" data-go="mytasks">View all my tasks</button>')));
+
+  doughnut("c1", ["Not Started","In Progress","Completed"], ["Not Started","In Progress","Completed"].map(x=>mt.filter(t=>lower(t.Status)===lower(x)).length));
+}
+
+/* ---- MEMBER: my tasks ---- */
+function vMyTasks(){
+  const s=$("#stage");
+  s.innerHTML = filterBar(["Status","Priority"]) ;
+  s.insertAdjacentHTML("beforeend",'<div id="tblhost"></div>');
+  const draw=()=>{
+    const st=$("#fStatus").value, pr=$("#fPriority").value, q=lower($("#gsearch").value);
+    const rows=myTasks().filter(t=>(!st||t.Status===st)&&(!pr||t.Priority===pr)&&
+      (!q||lower(t.Task+" "+t["Task Description"]).includes(q)));
+    $("#tblhost").innerHTML = panel("My tasks", rows.length+" of "+myTasks().length+" items · list: "+CFG.lists.tasks,
+      rows.length?table(TASK_COLS,taskRows(rows)):emptyState("No matching tasks","Try clearing the status or priority filter."));
+  };
+  $("#fStatus").addEventListener("change",draw); $("#fPriority").addEventListener("change",draw);
+  window.__search=draw; draw();
+}
+
+/* ---- MEMBER: daily update form ---- */
+function vDailyForm(type){
+  const existing = todaysUpdate(type);
+  const s=$("#stage");
+  const taskOpts = uniq(myTasks().map(t=>t.Task)).filter(Boolean);
+  s.innerHTML = bannerHTML() + (existing
+    ? `<div class="banner bn-info">${I.help}<span>You already submitted your <strong>${type.toLowerCase()} update</strong> today at ${fmtDT(existing.Created)}. Submitting again creates a new entry.</span></div>` : "");
+
+  s.insertAdjacentHTML("beforeend", panel(type+" update", "Saved to the "+CFG.lists.daily+" list — your existing Power Automate reminder and alert flows react to this automatically",
+    `<div class="pb"><form id="dailyForm" class="form" novalidate>
+      <div class="f"><label for="dTask">Task</label>
+        <input id="dTask" list="taskList" required placeholder="Which task is this about?" />
+        <datalist id="taskList">${taskOpts.map(o=>`<option value="${esc(o)}">`).join("")}</datalist>
+        <span class="err" data-for="dTask" hidden>Task is required</span></div>
+      <div class="f"><label for="dPriority">Priority</label>
+        <select id="dPriority"><option value="">—</option><option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+      <div class="f full"><label for="dDesc">Task description</label>
+        <textarea id="dDesc" required placeholder="What are you working on?"></textarea>
+        <span class="err" data-for="dDesc" hidden>Description is required</span></div>
+      ${type==="Morning" ? `
+      <div class="f"><label for="dPlan">Today plan</label>
+        <select id="dPlan"><option value="">—</option><option>Bug Fixing</option><option>Documentation</option><option>Development</option><option>Testing</option><option>Release/Compliance</option><option>Others</option></select></div>
+      <div class="f"><label for="dBlockers">Blockers</label><input id="dBlockers" placeholder="Anything blocking you?" /></div>`
+      : `
+      <div class="f"><label for="dAch">Achievement</label><input id="dAch" placeholder="What did you complete?" /></div>
+      <div class="f"><label for="dPct">Completion percentage</label><input id="dPct" type="number" min="0" max="100" step="1" value="0" /></div>
+      <div class="f"><label for="dPending">Pending work</label>
+        <select id="dPending"><option value="">—</option><option>Bug fixing</option><option>Documentation</option><option>Development</option><option>Testing</option><option>Release/Compliance</option><option>Others</option></select></div>`}
+      <div class="f"><label for="dNeed">Need support</label>
+        <select id="dNeed"><option>No</option><option>Yes</option></select></div>
+      <div class="f" id="supFrom" hidden><label for="dFrom">Support required from</label>
+        <select id="dFrom"><option>Team Lead</option><option>Manager</option><option>Admin</option><option>Peer</option></select></div>
+      <div class="f full" id="supDet" hidden><label for="dDet">Support details</label>
+        <textarea id="dDet" placeholder="Describe the blocker so your lead can help"></textarea></div>
+      <div class="fa">
+        <button type="button" class="btn btn-g" id="dReset">Clear</button>
+        <button type="submit" class="btn btn-p">Submit ${type.toLowerCase()} update</button>
+      </div>
+    </form></div>`));
+
+  const need=$("#dNeed");
+  const sync=()=>{ const y=need.value==="Yes"; $("#supFrom").hidden=!y; $("#supDet").hidden=!y; };
+  need.addEventListener("change",sync); sync();
+  $("#dReset").addEventListener("click",()=>{ $("#dailyForm").reset(); sync(); });
+
+  $("#dailyForm").addEventListener("submit", async ev=>{
+    ev.preventDefault();
+    let bad=false;
+    [["dTask"],["dDesc"]].forEach(([id])=>{
+      const ok=$("#"+id).value.trim().length>0;
+      $(`[data-for="${id}"]`).hidden=ok; if(!ok)bad=true;
+    });
+    if(bad){ toast("Please fill the required fields","error"); return; }
+
+    const payload = {
+      "Member": STATE.me.email,
+      "Task": $("#dTask").value.trim(),
+      "Task Description": $("#dDesc").value.trim(),
+      "Update Type": type,
+      "Need Support": $("#dNeed").value,
+      "Priority": $("#dPriority") ? $("#dPriority").value : ""
+    };
+    if(type==="Morning"){
+      payload["Today Plan"]=$("#dPlan").value; payload["Blockers"]=$("#dBlockers").value.trim();
+    } else {
+      payload["Achievement"]=$("#dAch").value.trim();
+      payload["Completion Percentage"]=Number($("#dPct").value||0);
+      payload["PendingWork"]=$("#dPending").value;
+    }
+    if($("#dNeed").value==="Yes"){
+      payload["Support Required From"]=$("#dFrom").value;
+      payload["Support Details"]=$("#dDet").value.trim();
+    }
+    await save(CFG.lists.daily, payload, type+" update submitted");
+  });
+}
+
+/* ---- MEMBER: weekly / monthly ---- */
+function vWeekly(){
+  const s=$("#stage"); const mine=STATE.weekly.filter(w=>lower(w.Member)===lower(STATE.me.email));
+  s.innerHTML = bannerHTML() + panel("Weekly update","Saved to the "+CFG.lists.weekly+" list",
+    `<div class="pb"><form id="wForm" class="form" novalidate>
+      <div class="f full"><label for="wAch">Achievement</label><textarea id="wAch" required placeholder="What did you deliver this week?"></textarea><span class="err" data-for="wAch" hidden>Required</span></div>
+      <div class="f full"><label for="wRisk">Risks</label><textarea id="wRisk" placeholder="Any risks or dependencies"></textarea></div>
+      <div class="f full"><label for="wNext">Next week focus</label><textarea id="wNext" placeholder="Planned focus for next week"></textarea></div>
+      <div class="fa"><button type="button" class="btn btn-g" id="wReset">Clear</button><button class="btn btn-p" type="submit">Submit weekly update</button></div>
+    </form></div>`)
+  + panel("My previous weekly updates", mine.length+" entries",
+      mine.length ? table(["Submitted","Achievement","Risks","Next week focus"],
+        mine.slice().reverse().map(w=>`<tr><td>${fmtDT(w["Time Stamp"]||w.Created)}</td><td class="wrap2">${esc(w.Achievement)}</td><td class="wrap2">${esc(w.Risks)}</td><td class="wrap2">${esc(w["Next Week Focus"])}</td></tr>`).join(""))
+      : emptyState("No weekly updates yet","Your submitted weekly summaries will be listed here for quick reference."));
+  $("#wReset").addEventListener("click",()=>$("#wForm").reset());
+  $("#wForm").addEventListener("submit", async ev=>{
+    ev.preventDefault();
+    const ok=$("#wAch").value.trim().length>0; $('[data-for="wAch"]').hidden=ok;
+    if(!ok){ toast("Achievement is required","error"); return; }
+    await save(CFG.lists.weekly,{ "Member":STATE.me.email,"Achievement":$("#wAch").value.trim(),
+      "Risks":$("#wRisk").value.trim(),"Next Week Focus":$("#wNext").value.trim() },"Weekly update submitted");
+  });
+}
+function vMonthly(){
+  const s=$("#stage"); const mine=STATE.monthly.filter(w=>lower(w.Member)===lower(STATE.me.email));
+  s.innerHTML = bannerHTML() + panel("Monthly update","Saved to the "+CFG.lists.monthly+" list",
+    `<div class="pb"><form id="mForm" class="form" novalidate>
+      <div class="f full"><label for="mDel">Deliverables</label><textarea id="mDel" required placeholder="What was delivered this month?"></textarea><span class="err" data-for="mDel" hidden>Required</span></div>
+      <div class="f full"><label for="mRisk">Risks</label><textarea id="mRisk"></textarea></div>
+      <div class="f full"><label for="mSug">Suggestions</label><textarea id="mSug"></textarea></div>
+      <div class="f full"><label for="mLearn">Learning and updates</label><textarea id="mLearn"></textarea></div>
+      <div class="fa"><button type="button" class="btn btn-g" id="mReset">Clear</button><button class="btn btn-p" type="submit">Submit monthly update</button></div>
+    </form></div>`)
+  + panel("My previous monthly updates", mine.length+" entries",
+      mine.length ? table(["Submitted","Deliverables","Risks","Suggestions","Learning"],
+        mine.slice().reverse().map(w=>`<tr><td>${fmtDT(w.Timestamp||w.Created)}</td><td class="wrap2">${esc(w.Deliverables)}</td><td class="wrap2">${esc(w.Risks)}</td><td class="wrap2">${esc(w.Suggestions)}</td><td class="wrap2">${esc(w["Learning and updates"]||w["Learning and Updates"])}</td></tr>`).join(""))
+      : emptyState("No monthly updates yet","Submit your first monthly summary using the form above."));
+  $("#mReset").addEventListener("click",()=>$("#mForm").reset());
+  $("#mForm").addEventListener("submit", async ev=>{
+    ev.preventDefault();
+    const ok=$("#mDel").value.trim().length>0; $('[data-for="mDel"]').hidden=ok;
+    if(!ok){ toast("Deliverables is required","error"); return; }
+    await save(CFG.lists.monthly,{ "Member":STATE.me.email,"Deliverables":$("#mDel").value.trim(),
+      "Risks":$("#mRisk").value.trim(),"Suggestions":$("#mSug").value.trim(),
+      "Learning and updates":$("#mLearn").value.trim() },"Monthly update submitted");
+  });
+}
+
+/* ---- MEMBER: my reports ---- */
+function vMyReport(){
+  const mt=myTasks(), md=myDaily();
+  const s=$("#stage"); s.innerHTML=bannerHTML();
+  const k=el("div","kpis");
+  k.append(kpi("Total tasks",mt.length,""),kpi("Completed",mt.filter(isDone).length,""),
+           kpi("Overdue",mt.filter(isOverdue).length,""),kpi("Daily updates",md.length,"submitted"));
+  s.appendChild(k);
+  s.insertAdjacentHTML("beforeend",`<div class="grid g2e">
+    ${panel("Completion trend","Average completion % from my daily updates",`<div class="pb"><div class="chart"><canvas id="c1"></canvas></div></div>`)}
+    ${panel("Priority breakdown","My tasks by priority",`<div class="pb"><div class="chart"><canvas id="c2"></canvas></div></div>`)}
+  </div>`);
+  s.insertAdjacentHTML("beforeend", panel("My update history", md.length+" entries",
+    md.length? table(["When","Type","Task","Achievement","Completion","Support"],
+      md.slice().reverse().map(d=>`<tr><td>${fmtDT(d.Created)}</td><td>${badge(d["Update Type"],lower(d["Update Type"])==="morning"?"b-gold":"b-purple")}</td>
+      <td class="wrap2">${esc(d.Task)}</td><td class="wrap2">${esc(d.Achievement)}</td><td class="num">${Number(d["Completion Percentage"])||0}%</td>
+      <td>${lower(d["Need Support"])==="yes"?badge("Yes","b-red"):badge("No","b-grey")}</td></tr>`).join(""))
+    : emptyState("No updates yet","Submit a morning or evening update to start building your history.")));
+
+  const byDay={}; md.forEach(d=>{const k=new Date(d.Created).toLocaleDateString();(byDay[k]=byDay[k]||[]).push(Number(d["Completion Percentage"])||0);});
+  const labels=Object.keys(byDay).slice(-14);
+  line("c1",labels,[{label:"Avg completion %",data:labels.map(l=>Math.round(sum(byDay[l])/byDay[l].length))}]);
+  bar("c2",["Critical","High","Medium","Low"],["Critical","High","Medium","Low"].map(p=>mt.filter(t=>lower(t.Priority)===lower(p)).length),"Tasks");
+}
+
+/* ---- TEAM LEAD ---- */
+function vTLDash(){
+  const st=memberStats(), s=$("#stage"); s.innerHTML=bannerHTML();
+  const k=el("div","kpis");
+  k.append(kpi("Team members",st.length,"active in UserRoles"),
+           kpi("Open tasks",STATE.tasks.filter(t=>!isDone(t)).length,"across the team"),
+           kpi("Overdue",STATE.tasks.filter(isOverdue).length,"past due date"),
+           kpi("Support requests",supportRequests().length,"raised in daily updates"));
+  s.appendChild(k);
+  s.insertAdjacentHTML("beforeend",`<div class="grid g2">
+    ${panel("Assigned vs completed","Per team member",`<div class="pb"><div class="chart"><canvas id="c1"></canvas></div></div>`)}
+    ${panel("Status mix","All team tasks",`<div class="pb"><div class="chart"><canvas id="c2"></canvas></div></div>`)}
+  </div>`);
+  s.insertAdjacentHTML("beforeend", panel("Team snapshot", st.length+" members",
+    table(["Member","Roles","Assigned","Completed","In progress","Overdue","Avg progress","Last update"],
+      st.map(m=>`<tr><td>${personCell(m.name)}</td>
+        <td><span class="chips">${String(m.roles).split(",").filter(Boolean).map(r=>`<span class="bdg plain b-grey">${esc(r.trim())}</span>`).join("")}</span></td>
+        <td class="num">${m.assigned}</td><td class="num">${m.completed}</td><td class="num">${m.inprogress}</td>
+        <td class="num">${m.overdue?`<span style="color:var(--error);font-weight:700">${m.overdue}</span>`:0}</td>
+        <td style="min-width:150px">${progBar(m.avgProg)}</td>
+        <td>${m.lastUpdate?fmtDT(m.lastUpdate):"—"}</td></tr>`).join(""))));
+  bar("c1", st.map(m=>m.name), null, null, [
+    {label:"Assigned", data:st.map(m=>m.assigned), color:"--primary"},
+    {label:"Completed",data:st.map(m=>m.completed),color:"--blue"}]);
+  doughnut("c2",["Not Started","In Progress","Completed"],
+    ["Not Started","In Progress","Completed"].map(x=>STATE.tasks.filter(t=>lower(t.Status)===lower(x)).length));
+}
+function vTLTasks(){ allTasksTable("Team tasks"); }
+function vAllTasks(){ allTasksTable("All tasks"); }
+function allTasksTable(title){
+  const s=$("#stage");
+  s.innerHTML=filterBar(["Status","Priority","Member"]);
+  s.insertAdjacentHTML("beforeend",'<div id="tblhost"></div>');
+  const draw=()=>{
+    const st=$("#fStatus").value,pr=$("#fPriority").value,mb=$("#fMember").value,q=lower($("#gsearch").value);
+    const rows=STATE.tasks.filter(t=>(!st||t.Status===st)&&(!pr||t.Priority===pr)&&
+      (!mb||lower(t.Member)===lower(mb)||lower(t.AssignedTo)===lower(mb))&&
+      (!q||lower(t.Task+" "+t["Task Description"]+" "+t.Member).includes(q)));
+    $("#tblhost").innerHTML=panel(title,rows.length+" of "+STATE.tasks.length+" items · list: "+CFG.lists.tasks,
+      rows.length?table(TASK_COLS,taskRows(rows)):emptyState("No matching tasks","Adjust the filters above to widen the search."),
+      `<button class="btn btn-g btn-s" id="csv" style="margin-left:auto">Export CSV</button>`);
+    $("#csv").addEventListener("click",()=>exportCSV(rows,"tasks"));
+  };
+  ["fStatus","fPriority","fMember"].forEach(i=>$("#"+i).addEventListener("change",draw));
+  window.__search=draw; draw();
+}
+function vAssign(){
+  const s=$("#stage");
+  const people=STATE.users.filter(u=>u.Active!==false);
+  s.innerHTML=bannerHTML()+panel("Assign a new task","Creates an item in "+CFG.lists.tasks+" — your existing SharePoint-triggered flows will pick it up",
+    `<div class="pb"><form id="aForm" class="form" novalidate>
+      <div class="f"><label for="aTask">Task title</label><input id="aTask" required placeholder="Short task name" /><span class="err" data-for="aTask" hidden>Required</span></div>
+      <div class="f"><label for="aMember">Member (email)</label>
+        <select id="aMember" required>${people.map(p=>`<option value="${esc(p.Email)}">${esc(p.Title)} — ${esc(p.Email)}</option>`).join("")}</select></div>
+      <div class="f full"><label for="aDesc">Task description</label><textarea id="aDesc" required placeholder="What exactly needs to be done?"></textarea><span class="err" data-for="aDesc" hidden>Required</span></div>
+      <div class="f"><label for="aPriority">Priority</label><select id="aPriority"><option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+      <div class="f"><label for="aStatus">Status</label><select id="aStatus"><option selected>Not Started</option><option>In Progress</option><option>Completed</option></select></div>
+      <div class="f"><label for="aProgress">Progress %</label><input id="aProgress" type="number" min="0" max="100" value="0" /></div>
+      <div class="f"><label for="aSlot">Work slot</label><select id="aSlot"><option>Full Day</option><option>Half Day</option></select></div>
+      <div class="f"><label for="aStart">Start date</label><input id="aStart" type="date" /></div>
+      <div class="f"><label for="aDue">Due date</label><input id="aDue" type="date" /></div>
+      <div class="fa"><button type="button" class="btn btn-g" id="aReset">Clear</button><button class="btn btn-p" type="submit">Create task</button></div>
+    </form></div>`);
+  $("#aReset").addEventListener("click",()=>$("#aForm").reset());
+  $("#aForm").addEventListener("submit", async ev=>{
+    ev.preventDefault();
+    let bad=false;
+    ["aTask","aDesc"].forEach(id=>{const ok=$("#"+id).value.trim().length>0;$(`[data-for="${id}"]`).hidden=ok;if(!ok)bad=true;});
+    if(bad){ toast("Please fill the required fields","error"); return; }
+    const email=$("#aMember").value;
+    const payload={ "Member":email, "Task":$("#aTask").value.trim(), "Task Description":$("#aDesc").value.trim(),
+      "Priority":$("#aPriority").value, "Status":$("#aStatus").value, "Progress":Number($("#aProgress").value||0),
+      "WorkSlot":$("#aSlot").value, "Start Date":$("#aStart").value||null, "Due Date":$("#aDue").value||null };
+    if(!STATE.offline){ try{ const uid=await SP.userId(email); if(uid) payload["AssignedTo"]=uid; }catch(_){} }
+    await save(CFG.lists.tasks,payload,"Task assigned to "+email);
+  });
+}
+function vTLUpdates(){
+  const s=$("#stage");
+  s.innerHTML=filterBar(["Member","UpdateType"]);
+  s.insertAdjacentHTML("beforeend",'<div id="tblhost"></div>');
+  const draw=()=>{
+    const mb=$("#fMember").value,tp=$("#fUpdateType").value,q=lower($("#gsearch").value);
+    const rows=STATE.daily.filter(d=>(!mb||lower(d.Member)===lower(mb))&&(!tp||lower(d["Update Type"])===lower(tp))&&
+      (!q||lower(d.Task+" "+d["Task Description"]+" "+d.Member).includes(q))).slice().reverse();
+    $("#tblhost").innerHTML=panel("Member daily updates",rows.length+" entries · list: "+CFG.lists.daily,
+      rows.length?table(["When","Member","Type","Task","Description","Completion","Support","Blockers"],
+        rows.map(d=>`<tr><td>${fmtDT(d.Created)}</td><td>${personCell(nameOf(d.Member))}</td>
+          <td>${badge(d["Update Type"],lower(d["Update Type"])==="morning"?"b-gold":"b-purple")}</td>
+          <td class="wrap2">${esc(d.Task)}</td><td class="wrap2">${esc(d["Task Description"])}</td>
+          <td class="num">${Number(d["Completion Percentage"])||0}%</td>
+          <td>${lower(d["Need Support"])==="yes"?badge(d["Support Required From"]||"Yes","b-red"):badge("No","b-grey")}</td>
+          <td class="wrap2">${esc(d.Blockers)}</td></tr>`).join(""))
+      : emptyState("No updates found","No daily updates match the current filters."),
+      `<button class="btn btn-g btn-s" id="csv" style="margin-left:auto">Export CSV</button>`);
+    $("#csv").addEventListener("click",()=>exportCSV(rows,"daily-updates"));
+  };
+  ["fMember","fUpdateType"].forEach(i=>$("#"+i).addEventListener("change",draw));
+  window.__search=draw; draw();
+}
+function vSupport(){
+  const rows=supportRequests().slice().reverse(); const s=$("#stage");
+  s.innerHTML=bannerHTML()+panel("Support requests & escalations",rows.length+" raised from daily updates",
+    rows.length?table(["When","Member","Required from","Priority","Task","Support details","Blockers"],
+      rows.map(d=>`<tr><td>${fmtDT(d.Created)}</td><td>${personCell(nameOf(d.Member))}</td>
+        <td>${badge(d["Support Required From"]||"—","b-red")}</td><td>${badge(d.Priority,prioCls(d.Priority))}</td>
+        <td class="wrap2">${esc(d.Task)}</td><td class="wrap2">${esc(d["Support Details"])}</td>
+        <td class="wrap2">${esc(d.Blockers)}</td></tr>`).join(""))
+    : emptyState("No open support requests","When a member sets “Need Support = Yes” in a daily update, it appears here for action."));
+}
+function vTeamReport(){
+  const st=memberStats(), s=$("#stage"); s.innerHTML=bannerHTML();
+  const k=el("div","kpis");
+  k.append(kpi("Total tasks",STATE.tasks.length,""),kpi("Completed",STATE.tasks.filter(isDone).length,""),
+    kpi("Overdue",STATE.tasks.filter(isOverdue).length,""),
+    kpi("Completion rate",STATE.tasks.length?Math.round(STATE.tasks.filter(isDone).length/STATE.tasks.length*100):0,"of all tasks","%"));
+  s.appendChild(k);
+  s.insertAdjacentHTML("beforeend",`<div class="grid g2">
+    ${panel("Tasks due over time","Grouped by due date",`<div class="pb"><div class="chart"><canvas id="c1"></canvas></div></div>`)}
+    ${panel("Priority mix","All tasks",`<div class="pb"><div class="chart"><canvas id="c2"></canvas></div></div>`)}
+  </div><div class="grid g2e">
+    ${panel("Workload by member","Open vs completed",`<div class="pb"><div class="chart sm"><canvas id="c3"></canvas></div></div>`)}
+    ${panel("Daily update activity","Updates submitted per day",`<div class="pb"><div class="chart sm"><canvas id="c4"></canvas></div></div>`)}
+  </div>`);
+  s.insertAdjacentHTML("beforeend", panel("Per-member report","Assignment and delivery",
+    table(["Member","Assigned","Completed","In progress","Not started","Overdue","Updates","Avg progress"],
+      st.map(m=>`<tr><td>${personCell(m.name)}</td><td class="num">${m.assigned}</td><td class="num">${m.completed}</td>
+      <td class="num">${m.inprogress}</td><td class="num">${m.notstarted}</td><td class="num">${m.overdue}</td>
+      <td class="num">${m.updates}</td><td style="min-width:150px">${progBar(m.avgProg)}</td></tr>`).join("")),
+    `<button class="btn btn-g btn-s" id="csv" style="margin-left:auto">Export CSV</button>`));
+  $("#csv").addEventListener("click",()=>exportCSV(st,"team-report"));
+
+  const byDue={}; STATE.tasks.forEach(t=>{ if(!t["Due Date"])return; const k=fmtDate(t["Due Date"]); byDue[k]=(byDue[k]||0)+1;});
+  const dl=Object.keys(byDue).sort((a,b)=>new Date(a)-new Date(b));
+  line("c1",dl,[{label:"Tasks due",data:dl.map(k=>byDue[k])}]);
+  bar("c2",["Critical","High","Medium","Low"],["Critical","High","Medium","Low"].map(p=>STATE.tasks.filter(t=>lower(t.Priority)===lower(p)).length),"Tasks");
+  bar("c3",st.map(m=>m.name),null,null,[
+    {label:"Open",data:st.map(m=>m.assigned-m.completed),color:"--warning"},
+    {label:"Completed",data:st.map(m=>m.completed),color:"--success"}]);
+  const byDay={}; STATE.daily.forEach(d=>{const k=new Date(d.Created).toLocaleDateString(); byDay[k]=(byDay[k]||0)+1;});
+  const ul=Object.keys(byDay).sort((a,b)=>new Date(a)-new Date(b));
+  bar("c4",ul,ul.map(k=>byDay[k]),"Updates");
+}
+
+/* ---- MANAGER ---- */
+function vMgDash(){
+  const s=$("#stage"); s.innerHTML=bannerHTML();
+  const st=memberStats();
+  const k=el("div","kpis");
+  k.append(kpi("Headcount",st.length,"active users"),
+    kpi("Delivery rate",STATE.tasks.length?Math.round(STATE.tasks.filter(isDone).length/STATE.tasks.length*100):0,"tasks completed","%"),
+    kpi("At risk",STATE.tasks.filter(isOverdue).length,"overdue tasks"),
+    kpi("Escalations",supportRequests().length,"support requests"));
+  s.appendChild(k);
+  s.insertAdjacentHTML("beforeend",`<div class="grid g2">
+    ${panel("Delivery by member","Completed vs assigned",`<div class="pb"><div class="chart"><canvas id="c1"></canvas></div></div>`)}
+    ${panel("Overall status","Every task in TaskTracker",`<div class="pb"><div class="chart"><canvas id="c2"></canvas></div></div>`)}
+  </div>`);
+  const risk=STATE.tasks.filter(isOverdue);
+  s.insertAdjacentHTML("beforeend", panel("Attention required", risk.length+" overdue tasks",
+    risk.length?table(TASK_COLS,taskRows(risk)):emptyState("Nothing overdue","Every task is currently within its due date. Nice.")));
+  bar("c1",st.map(m=>m.name),null,null,[
+    {label:"Assigned",data:st.map(m=>m.assigned),color:"--primary"},
+    {label:"Completed",data:st.map(m=>m.completed),color:"--success"}]);
+  doughnut("c2",["Not Started","In Progress","Completed"],
+    ["Not Started","In Progress","Completed"].map(x=>STATE.tasks.filter(t=>lower(t.Status)===lower(x)).length));
+}
+function vMgPerf(){
+  const st=memberStats(), s=$("#stage"); s.innerHTML=bannerHTML();
+  s.insertAdjacentHTML("beforeend", panel("Team performance","Delivery, responsiveness and load",
+    table(["Member","Roles","Assigned","Completed","Completion %","Overdue","Updates","Last update"],
+      st.map(m=>{const pct=m.assigned?Math.round(m.completed/m.assigned*100):0;
+        return `<tr><td>${personCell(m.name)}</td>
+        <td><span class="chips">${String(m.roles).split(",").filter(Boolean).map(r=>`<span class="bdg plain b-grey">${esc(r.trim())}</span>`).join("")}</span></td>
+        <td class="num">${m.assigned}</td><td class="num">${m.completed}</td>
+        <td style="min-width:150px">${progBar(pct)}</td>
+        <td class="num">${m.overdue}</td><td class="num">${m.updates}</td><td>${m.lastUpdate?fmtDT(m.lastUpdate):"—"}</td></tr>`;}).join(""))));
+  s.insertAdjacentHTML("beforeend",`<div class="grid g2e">
+    ${panel("Completion % by member","Share of assigned work closed",`<div class="pb"><div class="chart"><canvas id="c1"></canvas></div></div>`)}
+    ${panel("Update discipline","Daily updates submitted",`<div class="pb"><div class="chart"><canvas id="c2"></canvas></div></div>`)}
+  </div>`);
+  bar("c1",st.map(m=>m.name),st.map(m=>m.assigned?Math.round(m.completed/m.assigned*100):0),"Completion %");
+  bar("c2",st.map(m=>m.name),st.map(m=>m.updates),"Updates");
+}
+
+/* ---- ADMIN ---- */
+function vAdDash(){
+  const s=$("#stage"); s.innerHTML=bannerHTML();
+  const counts={}; ROLE_ORDER.forEach(r=>counts[r]=STATE.users.filter(u=>lower(u.Role||"").includes(lower(r))).length);
+  const k=el("div","kpis");
+  k.append(kpi("Users",STATE.users.length,"in UserRoles"),
+    kpi("Active",STATE.users.filter(u=>u.Active!==false).length,"enabled accounts"),
+    kpi("Tasks",STATE.tasks.length,"in TaskTracker"),
+    kpi("Updates",STATE.daily.length+STATE.weekly.length+STATE.monthly.length,"daily + weekly + monthly"));
+  s.appendChild(k);
+  s.insertAdjacentHTML("beforeend",`<div class="grid g2e">
+    ${panel("Role distribution","Users per role",`<div class="pb"><div class="chart"><canvas id="c1"></canvas></div></div>`)}
+    ${panel("Data volume","Records per list",`<div class="pb"><div class="chart"><canvas id="c2"></canvas></div></div>`)}
+  </div>`);
+  s.insertAdjacentHTML("beforeend", panel("Connected SharePoint lists","Backend is unchanged — Power Automate keeps running on these lists",
+    table(["List","Purpose","Records","Open in SharePoint"],
+      [[CFG.lists.tasks,"Task assignment and progress",STATE.tasks.length],
+       [CFG.lists.daily,"Morning / evening updates",STATE.daily.length],
+       [CFG.lists.weekly,"Weekly summaries",STATE.weekly.length],
+       [CFG.lists.monthly,"Monthly summaries",STATE.monthly.length],
+       [CFG.lists.roles,"Users, roles and access",STATE.users.length]]
+      .map(([n,p,c])=>`<tr><td><strong>${esc(n)}</strong></td><td>${esc(p)}</td><td class="num">${c}</td>
+        <td><a href="${esc(CFG.site)}/Lists/${encodeURIComponent(n)}" target="_blank" rel="noopener noreferrer">Open →</a></td></tr>`).join(""))));
+  bar("c1",ROLE_ORDER,ROLE_ORDER.map(r=>counts[r]),"Users");
+  bar("c2",["Tasks","Daily","Weekly","Monthly","Users"],
+    [STATE.tasks.length,STATE.daily.length,STATE.weekly.length,STATE.monthly.length,STATE.users.length],"Records");
+}
+function vUsers(){
+  const s=$("#stage"); s.innerHTML=bannerHTML();
+  s.insertAdjacentHTML("beforeend", panel("Users & roles",STATE.users.length+" records in "+CFG.lists.roles,
+    table(["Name","Email","Roles","Active","Assigned tasks"],
+      STATE.users.map(u=>{const e=lower(u.Email);
+        const n=STATE.tasks.filter(t=>lower(t.Member)===e||lower(t["AssignedTo__email"])===e).length;
+        return `<tr><td>${personCell(u.Title)}</td><td>${esc(u.Email)}</td>
+        <td><span class="chips">${String(u.Role||"").split(",").filter(Boolean).map(r=>`<span class="bdg plain ${roleCls(r)}">${esc(r.trim())}</span>`).join("")}</span></td>
+        <td>${u.Active!==false?badge("Active","b-green"):badge("Inactive","b-grey")}</td>
+        <td class="num">${n}</td></tr>`;}).join("")),
+    `<a class="btn btn-g btn-s" style="margin-left:auto" target="_blank" rel="noopener noreferrer" href="${esc(CFG.site)}/Lists/${encodeURIComponent(CFG.lists.roles)}">Manage in SharePoint</a>`));
+}
+const roleCls = r => ({admin:"b-blue",manager:"b-green",teamlead:"b-gold",member:"b-red"}[lower(String(r).replace(/\s/g,""))]||"b-grey");
+
+function vAllUpdates(){
+  const s=$("#stage");
+  s.innerHTML=filterBar(["Member","UpdateType"]);
+  s.insertAdjacentHTML("beforeend",'<div id="tblhost"></div>');
+  const draw=()=>{
+    const mb=$("#fMember").value,tp=$("#fUpdateType").value,q=lower($("#gsearch").value);
+    const daily=STATE.daily.filter(d=>(!mb||lower(d.Member)===lower(mb))&&(!tp||lower(d["Update Type"])===lower(tp))&&
+      (!q||lower(JSON.stringify(d)).includes(q))).slice().reverse();
+    let html = panel("Daily updates",daily.length+" entries",
+      daily.length?table(["When","Member","Type","Task","Completion","Support"],
+        daily.map(d=>`<tr><td>${fmtDT(d.Created)}</td><td>${personCell(nameOf(d.Member))}</td>
+        <td>${badge(d["Update Type"],lower(d["Update Type"])==="morning"?"b-gold":"b-purple")}</td>
+        <td class="wrap2">${esc(d.Task)}</td><td class="num">${Number(d["Completion Percentage"])||0}%</td>
+        <td>${lower(d["Need Support"])==="yes"?badge("Yes","b-red"):badge("No","b-grey")}</td></tr>`).join(""))
+      : emptyState("No daily updates","Nothing matches these filters."));
+    html += panel("Weekly updates",STATE.weekly.length+" entries",
+      STATE.weekly.length?table(["When","Member","Achievement","Risks","Next week focus"],
+        STATE.weekly.slice().reverse().map(w=>`<tr><td>${fmtDT(w["Time Stamp"]||w.Created)}</td><td>${personCell(nameOf(w.Member))}</td>
+        <td class="wrap2">${esc(w.Achievement)}</td><td class="wrap2">${esc(w.Risks)}</td><td class="wrap2">${esc(w["Next Week Focus"])}</td></tr>`).join(""))
+      : emptyState("No weekly updates yet","This list is currently empty in SharePoint."));
+    html += panel("Monthly updates",STATE.monthly.length+" entries",
+      STATE.monthly.length?table(["When","Member","Deliverables","Risks","Suggestions"],
+        STATE.monthly.slice().reverse().map(w=>`<tr><td>${fmtDT(w.Timestamp||w.Created)}</td><td>${personCell(nameOf(w.Member))}</td>
+        <td class="wrap2">${esc(w.Deliverables)}</td><td class="wrap2">${esc(w.Risks)}</td><td class="wrap2">${esc(w.Suggestions)}</td></tr>`).join(""))
+      : emptyState("No monthly updates yet","This list is currently empty in SharePoint."));
+    $("#tblhost").innerHTML=html;
+  };
+  ["fMember","fUpdateType"].forEach(i=>$("#"+i).addEventListener("change",draw));
+  window.__search=draw; draw();
+}
+
+const nameOf = email => { const u=STATE.users.find(u=>lower(u.Email)===lower(email)); return u?u.Title:(String(email||"").split("@")[0]||"—"); };
+
+/* ---- filter bar builder ---- */
+function filterBar(kinds){
+  const parts=[];
+  if(kinds.includes("Status")) parts.push(`<select class="sel" id="fStatus" aria-label="Status"><option value="">All statuses</option>${uniq(STATE.tasks.map(t=>t.Status)).filter(Boolean).map(s=>`<option>${esc(s)}</option>`).join("")}</select>`);
+  if(kinds.includes("Priority")) parts.push(`<select class="sel" id="fPriority" aria-label="Priority"><option value="">All priorities</option>${["Critical","High","Medium","Low"].map(s=>`<option>${s}</option>`).join("")}</select>`);
+  if(kinds.includes("Member")) parts.push(`<select class="sel" id="fMember" aria-label="Member"><option value="">All members</option>${STATE.users.map(u=>`<option value="${esc(u.Email)}">${esc(u.Title)}</option>`).join("")}</select>`);
+  if(kinds.includes("UpdateType")) parts.push(`<select class="sel" id="fUpdateType" aria-label="Update type"><option value="">Morning & evening</option><option>Morning</option><option>Evening</option></select>`);
+  return bannerHTML()+`<div class="bar-filters">${parts.join("")}</div>`;
+}
+
+/* ==========================================================================
+   13. SAVE + FEEDBACK
+   ========================================================================== */
+async function save(list, payload, okMsg){
+  const btns=$$("#stage button[type=submit]"); btns.forEach(b=>{b.disabled=true;b.textContent="Saving…";});
+  try{
+    if(STATE.offline){
+      await new Promise(r=>setTimeout(r,500));
+      toast("Preview mode — not saved to SharePoint. Host the app in your site to enable saving.","info");
+    } else {
+      await SP.add(list,payload);
+      toast(okMsg,"success");
+      await refreshQuiet();
+    }
+  }catch(err){
+    toast("Save failed: "+err.message.slice(0,120),"error");
+  }finally{
+    btns.forEach(b=>{b.disabled=false;});
+    renderView();
+  }
+}
+async function refreshQuiet(){
+  try{
+    const [u,t,d,w,m]=await Promise.all([
+      SP.items(CFG.lists.roles),SP.items(CFG.lists.tasks),SP.items(CFG.lists.daily),
+      SP.items(CFG.lists.weekly).catch(()=>[]),SP.items(CFG.lists.monthly).catch(()=>[])]);
+    STATE.users=u;STATE.tasks=t;STATE.daily=d;STATE.weekly=w;STATE.monthly=m;
+    renderShell();
+  }catch(_){}
+}
+function toast(msg,kind="info"){
+  const map={info:"--primary",success:"--success",error:"--error"};
+  const t=el("div","toast");
+  t.innerHTML=`<span style="width:8px;height:8px;border-radius:50%;margin-top:.45rem;background:var(${map[kind]});flex:none"></span><span>${esc(msg)}</span>`;
+  $("#toasts").appendChild(t);
+  setTimeout(()=>{t.style.opacity="0";t.style.transform="translateY(8px)";setTimeout(()=>t.remove(),260);},4000);
+}
+function exportCSV(rows,name){
+  if(!rows.length){ toast("Nothing to export","info"); return; }
+  const keys=Object.keys(rows[0]).filter(k=>!k.startsWith("__"));
+  const csv=[keys.join(","),...rows.map(r=>keys.map(k=>`"${String(r[k]??"").replace(/"/g,'""')}"`).join(","))].join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download=name+".csv"; a.click(); toast("CSV exported","success");
+}
+
+/* ==========================================================================
+   14. CHARTS
+   ========================================================================== */
+let CHARTS=[];
+const cv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function killCharts(){ CHARTS.forEach(c=>{try{c.destroy();}catch(_){}}); CHARTS=[]; }
+function baseOpts(){
+  return { responsive:true, maintainAspectRatio:false, animation:{duration:600},
+    plugins:{legend:{labels:{color:cv("--muted"),boxWidth:10,usePointStyle:true,font:{family:"Satoshi",size:12}}}},
+    scales:{x:{grid:{display:false},ticks:{color:cv("--muted"),font:{size:11},maxRotation:45}},
+            y:{beginAtZero:true,grid:{color:cv("--divider")},ticks:{color:cv("--muted"),font:{size:11},precision:0}}}};
+}
+function bar(id,labels,data,label,series){
+  const c=document.getElementById(id); if(!c) return;
+  const ds = series ? series.map(s=>({label:s.label,data:s.data,backgroundColor:cv(s.color),borderRadius:6,maxBarThickness:34}))
+                    : [{label:label||"",data,backgroundColor:cv("--primary"),borderRadius:6,maxBarThickness:34}];
+  CHARTS.push(new Chart(c,{type:"bar",data:{labels,datasets:ds},
+    options:{...baseOpts(),plugins:{legend:{display:!!series,labels:{color:cv("--muted"),usePointStyle:true,boxWidth:8}}}}}));
+}
+function line(id,labels,series){
+  const c=document.getElementById(id); if(!c) return;
+  const cols=["--primary","--blue","--gold"];
+  CHARTS.push(new Chart(c,{type:"line",data:{labels,datasets:series.map((s,i)=>({
+    label:s.label,data:s.data,borderColor:cv(cols[i%3]),backgroundColor:"transparent",
+    borderWidth:2.5,tension:.35,pointRadius:3,pointHoverRadius:5}))},options:baseOpts()}));
+}
+function doughnut(id,labels,data){
+  const c=document.getElementById(id); if(!c) return;
+  CHARTS.push(new Chart(c,{type:"doughnut",
+    data:{labels,datasets:[{data,borderWidth:0,backgroundColor:[cv("--gold"),cv("--blue"),cv("--success"),cv("--error")]}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:"64%",
+      plugins:{legend:{position:"bottom",labels:{color:cv("--muted"),usePointStyle:true,boxWidth:8,padding:14}}}}}));
+}
+function redrawCharts(){ killCharts(); renderView(); }
+
+/* ==========================================================================
+   15. WIRING
+   ========================================================================== */
+function wireStage(){
+  $$("#stage [data-go]").forEach(b=>b.addEventListener("click",()=>{
+    STATE.view=b.dataset.go; renderShell(); renderView();
+  }));
+}
+function paintToggle(){
+  const dark=document.documentElement.getAttribute("data-theme")==="dark";
+  $("#themeBtn").innerHTML = dark
+    ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>'
+    : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
+}
+$("#themeBtn").addEventListener("click",()=>{
+  const dark=document.documentElement.getAttribute("data-theme")==="dark";
+  document.documentElement.setAttribute("data-theme",dark?"light":"dark");
+  paintToggle(); redrawCharts();
+});
+$("#menuBtn").addEventListener("click",()=>$("#side").classList.toggle("on"));
+$("#refresh").addEventListener("click",async()=>{ toast("Refreshing from SharePoint…"); killCharts(); await loadAll(); });
+$("#gsearch").addEventListener("input",()=>{ if(window.__search) window.__search(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("#side").classList.remove("on"); });
+
+/* ------------------------------------------------------------------ BOOT */
+(async function boot(){
+  paintToggle();
+  await initTeams();
+  await loadAll();
+})();
+
+</script>
+</body>
+</html>

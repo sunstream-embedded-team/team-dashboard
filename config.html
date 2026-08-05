@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Configure Embedded Team tab</title>
+<script src="https://res.cdn.office.net/teams-js/2.24.0/js/MicrosoftTeams.min.js"></script>
+<style>
+ body{font-family:'Segoe UI',system-ui,sans-serif;margin:0;padding:32px;color:#28251d;background:#f7f6f2}
+ h1{font-size:18px;margin:0 0 8px}p{font-size:14px;color:#7a7974;max-width:52ch;line-height:1.5}
+ code{background:#edeae5;padding:2px 6px;border-radius:4px;font-size:12px}
+</style></head>
+<body>
+<h1>Add the Embedded Team dashboard to this channel</h1>
+<p>This tab shows tasks, daily updates and reports for the SSGT Embedded Team, using the existing SharePoint lists. Click <strong>Save</strong> to pin it.</p>
+<p>Content: <code>SiteAssets/TeamApp/index.html</code></p>
+<script>
+const CONTENT_URL = "https://sunstreamglobaltechno.sharepoint.com/sites/SSGT-EmbeddedTeam/SiteAssets/TeamApp/index.html";
+microsoftTeams.app.initialize().then(function () {
+  microsoftTeams.pages.config.registerOnSaveHandler(function (saveEvent) {
+    microsoftTeams.pages.config.setConfig({
+      entityId: "ssgt-embedded-dashboard",
+      contentUrl: CONTENT_URL,
+      websiteUrl: CONTENT_URL,
+      suggestedDisplayName: "Embedded Team"
+    });
+    saveEvent.notifySuccess();
+  });
+  microsoftTeams.pages.config.setValidityState(true);
+});
+</script>
+</body></html>
